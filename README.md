@@ -95,7 +95,7 @@ Live run with the official Obscura v0.2.8 binary through an HTTP proxy (2026-12-
 | Excalidraw (SPA shell) | obscura (empty-shell fallback) | 200 | — | 83 | 7.5 s |
 | G2 (Cloudflare) | direct (blocked; fallback also blocked) | 403 | 0.51 | 8 | 9.6 s |
 
-The offline suite has 133 unit tests (`node --test test`).
+The offline suite has 133 unit tests (`node --test`).
 
 ## Limitations
 
@@ -116,7 +116,7 @@ This package is MIT licensed (see [LICENSE](LICENSE)). See [THIRD_PARTY_NOTICES.
 
 ```bash
 node --check index.js client.js src/*.js
-node --test test                 # offline unit tests
+node --test                 # offline unit tests
 node scripts/live-reader.mjs     # live probe; reads OBSCURA_PROXY / OBSCURA_PATH
 ```
 

@@ -95,7 +95,7 @@ dsh plugin add /absolute/path/to/dsh-obscura-reader
 | Excalidraw（SPA 空壳） | obscura（空壳兜底） | 200 | — | 83 | 7.5 s |
 | G2（Cloudflare） | direct（被拦截，兜底也被拦截） | 403 | 0.51 | 8 | 9.6 s |
 
-离线单测 133 个（`node --test test`）。
+离线单测 133 个（`node --test`）。
 
 ## 限制
 
@@ -116,7 +116,7 @@ dsh plugin add /absolute/path/to/dsh-obscura-reader
 
 ```bash
 node --check index.js client.js src/*.js
-node --test test                 # 离线单测
+node --test                 # 离线单测
 node scripts/live-reader.mjs     # 联网探测；读取 OBSCURA_PROXY / OBSCURA_PATH
 ```
 
