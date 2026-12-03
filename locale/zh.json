@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Obscura 网页读取",
+    "description": "网页正文提取，被拦截时回退 Obscura。",
+    "detail": "docs/DETAIL.zh.md"
+  }
+}

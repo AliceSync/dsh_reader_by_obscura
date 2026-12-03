@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Obscura reader",
+    "description": "Readable page extraction with an Obscura fallback.",
+    "detail": "docs/DETAIL.md"
+  }
+}
