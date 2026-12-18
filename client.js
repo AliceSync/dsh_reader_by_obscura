@@ -12,7 +12,8 @@ window.__ModuleLoader__.load({
     const h = React.createElement
 
     const NS = 'obscuraReader'
-    const API = '/api/obscura-reader'
+    // 使用页面相对地址，兼容直接打开和网关的 /dsh/ 子路径。
+    const API = './api/obscura-reader'
     const ROW_KEY = 'dsh-obscura-reader#obscura-reader'
 
     const en = {
