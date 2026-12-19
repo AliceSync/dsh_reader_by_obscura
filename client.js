@@ -1,9 +1,8 @@
 /**
  * Browser half of `dsh-obscura-reader`.
  *
- * Registers the reader control panel as a Built-in plugins settings tab and as
- * the bundle row's Configure page. The panel calls the Host half's same-origin
- * /api/obscura-reader JSON routes and only uses `react` plus host theme tokens.
+ * Registers the bundle and row configuration panels in Plugins.
+ * The panel calls /api/obscura-reader on the same origin and uses `react` plus host theme tokens.
  */
 window.__ModuleLoader__.load({
   id: 'dsh-obscura-reader',
@@ -484,9 +483,7 @@ window.__ModuleLoader__.load({
     }
 
     function apply(ctx) {
-      const t = ctx.locale.bind(NS)
-      const configForms = ctx.get('configForms')
-      const providerForm = configForms ? configForms.get('web') : null
+      const providerForm = ctx.configForms.get('web')
       const Panel = (props) => h(ConfigPanel, { ...props, providerForm })
       ctx.effect(() => ctx.locale.register(NS, { en, zh }), 'obscura-reader: dictionaries')
       ctx.effect(
@@ -520,7 +517,7 @@ window.__ModuleLoader__.load({
     }
 
     return {
-      inject: ['slots', 'locale'],
+      inject: ['slots', 'locale', 'configForms'],
       apply,
     }
   },

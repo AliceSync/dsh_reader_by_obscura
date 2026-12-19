@@ -14,7 +14,7 @@ A DeepSeek Harness plugin that reads a page as clean Markdown, with readability-
 
 ## Requirements
 
-- DeepSeek Harness with the Web GUI (uses the documented `ctx.web`, `ctx.webServer`, `ctx.connection`, `ctx.configEditor` APIs).
+- DeepSeek Harness with the Web GUI (uses the documented `ctx.web`, `ctx.webServer`, `ctx.configEditor` APIs).
 - Node.js 20 or newer.
 - Optional: the official Obscura binary, Apache-2.0, installed separately (see below).
 

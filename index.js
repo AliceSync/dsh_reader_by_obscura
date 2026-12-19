@@ -15,7 +15,7 @@ import { normalizeConfig, toReaderOptions } from './src/config.js'
 import { runFetch } from './src/reader.js'
 import { registerControlRoutes } from './src/routes.js'
 
-export const inject = ['web']
+export const inject = ['web', 'webServer', 'configEditor']
 
 /** @param {import('@deepseek-ai/cordis').Context} ctx */
 export function apply(ctx, rawConfig) {
@@ -41,8 +41,8 @@ export function apply(ctx, rawConfig) {
   const webServer = ctx.get('webServer')
   const connection = ctx.get('connection')
   const editor = ctx.get('configEditor')
-  if (webServer === undefined || connection === undefined || editor === undefined) {
-    ctx.logger?.warn?.('[obscura-reader] control panel disabled: webServer/connection/configEditor unavailable')
+  if (webServer === undefined || editor === undefined) {
+    ctx.logger?.warn?.('[obscura-reader] control panel disabled: webServer/configEditor unavailable')
     return
   }
 

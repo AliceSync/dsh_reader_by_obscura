@@ -59,13 +59,21 @@ async function readJsonObject(req) {
   return { ok: true, value }
 }
 
-/** Answer an untrusted request; true when the trust fence rejected it. */
-function rejectUntrusted(connection, req, res) {
-  const rejection = connection.requestRejection(req)
-  if (rejection === undefined || rejection === null || rejection === false) return false
-  res.statusCode = rejection
-  res.end()
-  return true
+/** Current servers always pass a third argument, even when the peer is missing.
+ * Only an older two-argument server may use the legacy trust check.
+ */
+function authorized(connection, args) {
+  const [req, res, peer] = args
+  if (args.length === 2 && typeof connection?.requestRejection === 'function') {
+    const rejection = connection.requestRejection(req)
+    if (rejection == null || rejection === false) return true
+    res.statusCode = Number.isInteger(rejection) && rejection >= 400 && rejection < 600 ? rejection : 403
+    res.end()
+    return false
+  }
+  if (peer?.principal?.kind === 'owner') return true
+  sendJson(res, 403, { ok: false, message: 'owner access required' })
+  return false
 }
 
 /**
@@ -73,7 +81,7 @@ function rejectUntrusted(connection, req, res) {
  * @param {object} deps
  * @param {import('@deepseek-ai/cordis').Context} deps.ctx
  * @param {object} deps.webServer
- * @param {object} deps.connection
+ * @param {object} [deps.connection] Older hosts only.
  * @param {object} deps.editor
  * @param {() => object} deps.getConfig
  * @param {(config: object) => void} deps.setConfig
@@ -107,7 +115,6 @@ export function registerControlRoutes({ ctx, webServer, connection, editor, getC
 
   /** GET status. */
   async function status(req, res) {
-    if (rejectUntrusted(connection, req, res)) return
     if (req.method !== 'GET') {
       res.statusCode = 405
       res.setHeader('allow', 'GET')
@@ -125,7 +132,6 @@ export function registerControlRoutes({ ctx, webServer, connection, editor, getC
 
   /** POST config. */
   async function saveConfig(req, res) {
-    if (rejectUntrusted(connection, req, res)) return
     if (req.method !== 'POST') {
       res.statusCode = 405
       res.setHeader('allow', 'POST')
@@ -153,7 +159,6 @@ export function registerControlRoutes({ ctx, webServer, connection, editor, getC
 
   /** POST test: fetch one URL and return a bounded summary. */
   async function testFetch(req, res) {
-    if (rejectUntrusted(connection, req, res)) return
     if (req.method !== 'POST') {
       res.statusCode = 405
       res.setHeader('allow', 'POST')
@@ -194,7 +199,6 @@ export function registerControlRoutes({ ctx, webServer, connection, editor, getC
 
   /** GET obscura-status: force a fresh binary probe. */
   async function obscuraProbe(req, res) {
-    if (rejectUntrusted(connection, req, res)) return
     if (req.method !== 'GET') {
       res.statusCode = 405
       res.setHeader('allow', 'GET')
@@ -205,13 +209,18 @@ export function registerControlRoutes({ ctx, webServer, connection, editor, getC
   }
 
   const routes = [
-    { kind: 'exact', path: CONTROL_BASE, handler: status },
-    { kind: 'exact', path: `${CONTROL_BASE}/config`, handler: saveConfig },
-    { kind: 'exact', path: `${CONTROL_BASE}/test`, handler: testFetch },
-    { kind: 'exact', path: `${CONTROL_BASE}/obscura-status`, handler: obscuraProbe },
+    { kind: 'exact', auth: 'required', path: CONTROL_BASE, handler: status },
+    { kind: 'exact', auth: 'required', path: `${CONTROL_BASE}/config`, handler: saveConfig },
+    { kind: 'exact', auth: 'required', path: `${CONTROL_BASE}/test`, handler: testFetch },
+    { kind: 'exact', auth: 'required', path: `${CONTROL_BASE}/obscura-status`, handler: obscuraProbe },
   ]
   for (const route of routes) {
-    disposers.push(webServer.register(route))
+    disposers.push(webServer.register({
+      ...route,
+      handler: (...args) => {
+        if (authorized(connection, args)) return route.handler(args[0], args[1])
+      },
+    }))
   }
   return () => {
     for (const dispose of disposers.reverse()) {

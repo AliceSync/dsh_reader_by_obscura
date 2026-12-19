@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.1
+
+- Load the Plugins panel and the web configuration service before registering controls.
+- Require owner access for the control panel and preserve the legacy connection check on older Harness versions.
+- Resolve UI requests relative to the page so the panel also works under a gateway subpath.
+
 ## 0.1.0 — 2026-12-02
 
 - First public release.

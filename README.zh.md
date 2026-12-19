@@ -14,7 +14,7 @@ DeepSeek Harness 插件：用 Readability 风格提取网页正文并输出干�
 
 ## 环境要求
 
-- 带 Web GUI 的 DeepSeek Harness（使用官方 `ctx.web`、`ctx.webServer`、`ctx.connection`、`ctx.configEditor` API）。
+- 带 Web GUI 的 DeepSeek Harness（使用官方 `ctx.web`、`ctx.webServer`、`ctx.configEditor` API）。
 - Node.js 20 或更高版本。
 - 可选：官方 Obscura 二进制，Apache-2.0，需单独安装（见下）。
 
