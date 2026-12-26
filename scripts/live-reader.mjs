@@ -9,7 +9,7 @@
  *   4. 可能反爬站点：G2（Cloudflare 拦截，直连 403；Obscura 可能也被挡，记录为已知限制）
  *
  * 用法：
- *   node scripts/live-reader.mjs                         # auto 模式，代理默认 http://192.168.8.1:8889
+ *   node scripts/live-reader.mjs                         # auto 模式，代理默认 http://127.0.0.1:8889
  *   node scripts/live-reader.mjs --mode=direct-only      # 只看直连结果
  *   node scripts/live-reader.mjs --mode=obscura-only     # 只走 Obscura
  *   node scripts/live-reader.mjs --proxy= --preview      # 直连（空代理）+ 打印正文预览
@@ -21,7 +21,7 @@
 import { runFetch } from '../src/reader.js';
 import { resolveObscuraPath, obscuraVersion } from '../src/obscura.js';
 
-const DEFAULT_PROXY = 'http://192.168.8.1:8889';
+const DEFAULT_PROXY = 'http://127.0.0.1:8889';
 
 /** @type {Array<{category:string, name:string, url:string}>} */
 const CASES = [

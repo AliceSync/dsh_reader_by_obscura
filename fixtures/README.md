@@ -1,6 +1,6 @@
 # Reader 解析回归夹具（fixtures）
 
-这些 HTML 是 2026-12-02 通过代理 `http://192.168.8.1:8889`、使用桌面 Chrome UA
+这些 HTML 是 2026-12-02 经代理使用桌面 Chrome UA
 （`curl -x ... -A '<Chrome UA>' --compressed`）抓取的真实页面，用于**离线**单测与回归。
 所有夹具均 < 1MB。页面内容会随线上更新而变化，测试断言只依赖页面中稳定的结构/文案。
 
@@ -16,12 +16,12 @@
 说明：
 
 - 文件保存的是 **解压后** 的响应正文，因此大于 `curl` 报告的 `size_download`。
-- 重抓命令示例：
+- 在 Reader 仓库根目录重抓单个样本。
 
 ```bash
 UA='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
-curl -sS -x http://192.168.8.1:8889 -A "$UA" --compressed \
-  -o obscura-plugins/dev/reader/fixtures/wikipedia-readability.html \
+curl -sS -x http://127.0.0.1:8889 -A "$UA" --compressed \
+  -o fixtures/wikipedia-readability.html \
   https://en.wikipedia.org/wiki/Readability
 ```
 
