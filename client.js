@@ -35,6 +35,7 @@ window.__ModuleLoader__.load({
       recheck: 'Re-check',
       netTitle: 'Network and limits',
       proxy: 'HTTP / SOCKS proxy',
+      hostProxyHint: 'Leave blank to use the host proxy and bypass list. A plugin proxy overrides both, including for Obscura.',
       proxyHint: 'Empty = direct connection. Example: http://127.0.0.1:7890 or socks5h://127.0.0.1:1080.',
       timeoutMs: 'Direct timeout (ms)',
       maxChars: 'Maximum output characters',
@@ -94,6 +95,7 @@ window.__ModuleLoader__.load({
       recheck: '重新检测',
       netTitle: '网络与限额',
       proxy: 'HTTP / SOCKS 代理',
+      hostProxyHint: '留空遵循宿主的代理和直连列表。填写后，本插件及 Obscura 均使用指定代理，忽略宿主的直连列表。',
       proxyHint: '留空表示直连。示例：http://127.0.0.1:7890 或 socks5h://127.0.0.1:1080。',
       timeoutMs: '直连超时（毫秒）',
       maxChars: '输出最大字符数',
@@ -349,6 +351,7 @@ window.__ModuleLoader__.load({
       }
 
       const status = state.status
+      const { restoreProvider, globalProxy } = status.policy || {}
       const obscura = status.obscura || { found: false, error: null, path: null, version: null }
       const lang = langOf()
 
@@ -366,7 +369,7 @@ window.__ModuleLoader__.load({
           h('p', { key: 'hint', className: 'obsx-r-hint' }, t('providerHint', '')),
           h('div', { key: 'a', className: 'obsx-r-actions' }, [
             h('button', { key: 'use', className: 'obsx-r-btn obsx-r-btn-primary', disabled: switchState.busy, onClick: () => activate('obscura-reader') }, t('useMine', 'Use Obscura reader')),
-            h('button', { key: 'restore', className: 'obsx-r-btn', disabled: switchState.busy, onClick: () => activate('deepseek-fetch-api') }, t('restoreOfficial', 'Restore DeepSeek fetch')),
+            restoreProvider ? h('button', { key: 'restore', className: 'obsx-r-btn', disabled: switchState.busy, onClick: () => activate(restoreProvider) }, t('restoreOfficial', 'Restore DeepSeek fetch')) : null,
           ]),
           switchState.message === '' ? null : h('p', { key: 'm', className: 'obsx-r-status', 'data-tone': 'warn' }, switchState.message),
         ]),
@@ -379,7 +382,7 @@ window.__ModuleLoader__.load({
             ? h('p', { key: 'v', className: 'obsx-r-hint obsx-r-mono' }, `${obscura.version || ''}  ${obscura.path || ''}`)
             : h('p', { key: 'e', className: 'obsx-r-hint' }, obscura.error || ''),
           h(LabeledRow, { key: 'p', label: t('obscuraPath', 'Binary path') }, h(TextInput, {
-            value: config.obscuraPath, placeholder: '/home/user/.local/bin/obscura',
+            value: config.obscuraPath, placeholder: 'obscura',
             onChange: (value) => setField('obscuraPath', value),
           })),
           h('p', { key: 'ph', className: 'obsx-r-hint' }, t('obscuraPathHint', '')),
@@ -391,7 +394,7 @@ window.__ModuleLoader__.load({
             value: config.proxy, placeholder: 'http://127.0.0.1:7890',
             onChange: (value) => setField('proxy', value),
           })),
-          h('p', { key: 'ph', className: 'obsx-r-hint' }, t('proxyHint', '')),
+          h('p', { key: 'ph', className: 'obsx-r-hint' }, t(globalProxy ? 'hostProxyHint' : 'proxyHint', '')),
           h(LabeledRow, { key: 'timeout', label: t('timeoutMs', 'Direct timeout (ms)') }, h(NumberInput, {
             min: 1000, max: 120000, step: 500, value: config.timeoutMs, onChange: (value) => setField('timeoutMs', value),
           })),

@@ -1,6 +1,6 @@
 # Obscura reader
 
-Reads a page as clean Markdown and falls back to the [Obscura](https://github.com/h4ckf0r0day/obscura) headless browser when a site blocks direct requests. Direct HTTP runs first, through your configured proxy.
+Reads a page as clean Markdown and falls back to the [Obscura](https://github.com/h4ckf0r0day/obscura) headless browser when a site blocks direct requests. The HTTP client and Obscura share the proxy setting.
 
 - Registers the `obscura-reader` provider for `ctx.web`; `web_fetch` uses it once selected.
 - Configure the proxy, output limit, timeouts, strategy and fallback quality on this page or the row's **Configure** page.

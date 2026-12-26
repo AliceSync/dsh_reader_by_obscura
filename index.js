@@ -39,7 +39,6 @@ export function apply(ctx, rawConfig) {
   ctx.effect(() => ctx.web.registerFetchProvider(provider), 'obscura-reader: provider')
 
   const webServer = ctx.get('webServer')
-  const connection = ctx.get('connection')
   const editor = ctx.get('configEditor')
   if (webServer === undefined || editor === undefined) {
     ctx.logger?.warn?.('[obscura-reader] control panel disabled: webServer/configEditor unavailable')
@@ -51,7 +50,6 @@ export function apply(ctx, rawConfig) {
       registerControlRoutes({
         ctx,
         webServer,
-        connection,
         editor,
         getConfig: () => state.config,
         setConfig: (next) => {

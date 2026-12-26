@@ -5,6 +5,7 @@
  * the whole object is validated here and persisted through the profile's
  * `configEditor`, keeping the package dependency-free and upgrade tolerant.
  */
+import { parseProxyURL } from './proxy-url.js'
 
 /** Fetch modes: direct first with Obscura fallback, direct only, or Obscura only. */
 export const READER_MODES = ['auto', 'direct-only', 'obscura-only']
@@ -70,9 +71,6 @@ export function normalizeConfig(raw) {
   }
 }
 
-/** A proxy URL is either empty or one of the supported schemes. */
-const PROXY_PATTERN = /^(https?|socks5h?):\/\/[^\s/]+/i
-
 /**
  * Validate a candidate configuration; return normalized config plus messages.
  * @param {unknown} raw
@@ -82,8 +80,10 @@ export function validateConfig(raw) {
   const errors = []
   const input = raw && typeof raw === 'object' ? raw : {}
   const config = normalizeConfig(raw)
-  if (input.proxy !== undefined && `${input.proxy ?? ''}`.trim() !== '' && !PROXY_PATTERN.test(String(input.proxy).trim())) {
-    errors.push('proxy must be empty or an http://, https://, socks5:// or socks5h:// URL')
+  try {
+    parseProxyURL(input.proxy)
+  } catch (error) {
+    errors.push(error.message)
   }
   for (const [field, range] of INT_FIELDS) {
     if (input[field] === undefined) continue

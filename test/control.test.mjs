@@ -57,3 +57,15 @@ test('legacy two-argument handlers consult the host trust check, never override 
   assert.equal(await call(config, {}, undefined), 403)
   assert.equal(await call(config, {}, { principal: { kind: 'guest' } }), 403)
 })
+
+test('status exposes panel capabilities and validates a proxy before saving it', async () => {
+  const { ctx, handlers } = setup()
+  // A deterministic local --version probe, even on systems with Obscura installed.
+  apply(ctx, { obscuraPath: process.execPath })
+  const res = { setHeader() {}, end(value) { this.body = JSON.parse(value) } }
+  await handlers.get(CONTROL_BASE)({ method: 'GET' }, res, owner)
+  assert.equal(res.statusCode, 200)
+  assert.deepEqual(res.body.policy, { restoreProvider: 'deepseek-fetch-api', globalProxy: false })
+  const config = handlers.get(CONTROL_BASE + '/config')
+  assert.equal(await call(config, { proxy: 'http://user:secret@proxy.invalid:99999' }, owner), 400)
+})

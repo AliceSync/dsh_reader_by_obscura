@@ -2,7 +2,7 @@
 
 [English](README.md) | 中文
 
-DeepSeek Harness 插件：用 Readability 风格提取网页正文并输出干净的 Markdown，站点拦截直连时回退到 [Obscura](https://github.com/h4ckf0r0day/obscura) 无头浏览器。优先直连，并走你配置的代理。
+DeepSeek Harness 插件：用 Readability 风格提取网页正文并输出干净的 Markdown，站点拦截直连时回退到 [Obscura](https://github.com/h4ckf0r0day/obscura) 无头浏览器。优先通过 HTTP 请求页面，代理设置也适用于 Obscura。
 
 ## 功能
 
@@ -63,13 +63,17 @@ dsh plugin add /absolute/path/to/dsh-obscura-reader
 
 打开 **Plugins → dsh-obscura-reader** 查看 bundle 页面上的配置区，或该行的 **Configure** 页。插件自身配置按约定位于 Plugins 页面，而不是 Settings。
 
-面板可配置代理、输出上限、超时、策略与回退阈值，检测 Obscura 二进制，并运行 **测试抓取**。**Use Obscura reader** 通过 Harness 的 `web` 设置表单写入 `web.fetchProvider`（与官方 Web search 页面同一机制）；**Restore DeepSeek fetch** 写回 `deepseek-fetch-api`。
+面板可配置代理、输出上限、超时、策略与回退阈值，检测 Obscura 二进制，并运行 **测试抓取**。**Use Obscura reader** 通过 Harness 的 `web` 设置表单写入 `web.fetchProvider`（与官方 Web search 页面同一机制）。宿主提供官方服务时，**Restore DeepSeek fetch** 写回 `deepseek-fetch-api`。
 
 ## 配置项
 
+标准 DSH 上，代理留空时插件直连。在提供全局代理的发行版中，留空时遵循宿主代理和直连列表。填写插件代理后，HTTP 请求和 Obscura 都使用该代理，包括重定向时的请求，忽略宿主直连列表。
+
+代理地址示例为 `http://127.0.0.1:7890` 或 `socks5h://127.0.0.1:1080`。端口范围为 1–65535，不支持路径、查询串或片段。Obscura 子进程会清空代理环境变量。显式代理通过 `--proxy` 传入，含凭据的地址可能被有权查看进程参数的用户看到。
+
 | 字段 | 默认值 | 含义 |
 | --- | --- | --- |
-| `proxy` | 空 | 直连抓取与 Obscura 使用的 HTTP/HTTPS/SOCKS 代理；空=直连。 |
+| `proxy` | 空 | 可选的 HTTP、HTTPS、SOCKS5 或 SOCKS5H 代理地址。 |
 | `obscuraPath` | 空 | 显式指定 Obscura 二进制路径。 |
 | `stealth` | `true` | Obscura 使用 `--stealth`。 |
 | `obscuraTimeoutSeconds` | `20` | Obscura 单页超时（5–120 秒）。 |

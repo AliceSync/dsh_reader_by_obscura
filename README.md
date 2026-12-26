@@ -2,7 +2,7 @@
 
 English | [中文](README.zh.md)
 
-A DeepSeek Harness plugin that reads a page as clean Markdown, with readability-style extraction, and falls back to the [Obscura](https://github.com/h4ckf0r0day/obscura) headless browser when a site blocks direct requests. Direct HTTP runs first, through your configured proxy.
+A DeepSeek Harness plugin that reads a page as clean Markdown, with readability-style extraction, and falls back to the [Obscura](https://github.com/h4ckf0r0day/obscura) headless browser when a site blocks direct requests. The HTTP client and Obscura share the proxy setting.
 
 ## Features
 
@@ -63,13 +63,17 @@ The tarball is the `npm pack` package, not a source ZIP; the workflow verifies i
 
 Open **Plugins → dsh-obscura-reader** for the configuration section on the bundle page, or the row's **Configure** page. A plugin's own configuration belongs on the Plugins page, not in Settings.
 
-The panel configures the proxy, output limit, timeouts, strategy and fallback quality, checks the Obscura binary, and runs a live **Test fetch**. **Use Obscura reader** writes `web.fetchProvider` through the Harness `web` settings form (the same control the official Web search page uses); **Restore DeepSeek fetch** writes `deepseek-fetch-api` back.
+The panel configures the proxy, output limit, timeouts, strategy and fallback quality, checks the Obscura binary, and runs a live **Test fetch**. **Use Obscura reader** writes `web.fetchProvider` through the Harness `web` settings form (the same control the official Web search page uses). When the host offers the official provider, **Restore DeepSeek fetch** writes `deepseek-fetch-api` back.
 
 ## Configuration
 
+Leave the proxy blank for direct access on standard DSH. On distributions with a global proxy, a blank field follows the host proxy and bypass list. An explicit plugin proxy overrides both for HTTP and Obscura, including redirects.
+
+For example, enter `http://127.0.0.1:7890` or `socks5h://127.0.0.1:1080`. Ports must be in the range 1–65535. Omit paths, queries and fragments. Obscura receives an explicit proxy via `--proxy` and starts with cleared proxy environment variables. Users who can inspect process arguments may see credentials in the URL.
+
 | Field | Default | Meaning |
 | --- | --- | --- |
-| `proxy` | *(empty)* | HTTP/HTTPS/SOCKS proxy for the direct fetch and Obscura; empty = direct. |
+| `proxy` | *(empty)* | Optional HTTP, HTTPS, SOCKS5 or SOCKS5H endpoint. |
 | `obscuraPath` | *(empty)* | Explicit Obscura binary path. |
 | `stealth` | `true` | Run Obscura with `--stealth`. |
 | `obscuraTimeoutSeconds` | `20` | Obscura page timeout (5–120 s). |

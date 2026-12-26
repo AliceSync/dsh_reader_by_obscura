@@ -13,6 +13,7 @@
  * 顶层无副作用。
  */
 
+import { withBrowserRoute } from './browser-route.js';
 import { extractArticle, htmlToMarkdown, markdownToText, countWords } from './extract.js';
 import { detectChallengePage } from './challenge.js';
 
@@ -422,13 +423,17 @@ async function tryObscura(url, opts, deps, diagnostics, signal) {
 
   const baseOptions = {
     path: resolvedPath,
-    proxy: opts.proxy,
     stealth: opts.obscura.stealth,
     timeoutSeconds: opts.obscura.timeoutSeconds,
     maxBytes: opts.maxBytes,
     signal,
   };
 
+  return withBrowserRoute(url, opts.proxy, (transport) =>
+    readBrowserOutput(url, opts, deps, obscuraDiag, startedAt, { ...baseOptions, ...transport }));
+}
+
+async function readBrowserOutput(url, opts, deps, obscuraDiag, startedAt, baseOptions) {
   let lastError = null;
   let markdownResult = null;
   // 1) markdown 优先
